@@ -70,8 +70,8 @@ ${nav}
 </main>`;
 
 // ---------- structured data ----------
-const org = { '@type':'Organization', '@id':`${SITE}/#org`, name:copy.name, url:`${SITE}/`, logo:`${SITE}/og.png`, founder:{ '@type':'Person', name:'Ruthvik Vaidyanathan', url:'https://ruthvikvaidya.in/' } };
-const website = { '@type':'WebSite', '@id':`${SITE}/#site`, name:copy.name, url:`${SITE}/`, description:copy.home.description, publisher:{ '@id':`${SITE}/#org` } };
+const org = { '@type':'Organization', '@id':`${SITE}/#org`, name:copy.name, url:`${SITE}/`, logo:{ '@type':'ImageObject', url:`${SITE}/logo-512.png`, width:512, height:512 }, founder:{ '@type':'Person', name:'Ruthvik Vaidyanathan', url:'https://ruthvikvaidya.in/' } };
+const website = { '@type':'WebSite', '@id':`${SITE}/#site`, name:copy.name, alternateName:['Isomaker Club','isomaker.club'], url:`${SITE}/`, description:copy.home.description, publisher:{ '@id':`${SITE}/#org` } };
 const crumbsLd = list => ({ '@type':'BreadcrumbList', itemListElement:list.map(([name, path], i) => ({ '@type':'ListItem', position:i + 1, name, item:SITE + path })) });
 const itemList = (name, list) => ({ '@type':'ItemList', name, numberOfItems:list.length,
   itemListElement:list.map((p, i) => ({ '@type':'ListItem', position:i + 1, name:p.name, url:placeUrl(p) })) });

@@ -350,5 +350,305 @@
       "One shadcn command",
       "Micro-interactions"
     ]
-  }
+  },
+ {
+  "slug": "magic-ui",
+  "district": "creative",
+  "name": "Magic UI",
+  "url": "https://magicui.design/",
+  "tagline": "Animated components for landing pages",
+  "desc": "Open-source animated components and effects for landing pages: beams, marquees, number tickers, device frames and more, built for React.",
+  "by": "Dillion Verma",
+  "creatorUrl": "https://x.com/dillionverma",
+  "tags": [
+   "react",
+   "motion",
+   "open source"
+  ],
+  "added": "2026-12-25",
+  "logo": "/places/magic-ui/logo.png",
+  "screenshot": "/places/magic-ui/screenshot.jpg",
+  "highlights": [
+   "Beams and borders",
+   "Marquees and tickers",
+   "Device frames",
+   "Open source"
+  ],
+  "template": "media-house"
+ },
+ {
+  "slug": "aceternity-ui",
+  "district": "creative",
+  "name": "Aceternity UI",
+  "url": "https://ui.aceternity.com/",
+  "tagline": "Copy-paste effects with a cinematic feel",
+  "desc": "React components, blocks and templates built with Tailwind CSS and Motion, known for dramatic 3D cards, globes, spotlights and backgrounds.",
+  "by": "Manu Arora",
+  "creatorUrl": "https://x.com/mannupaaji",
+  "tags": [
+   "react",
+   "motion",
+   "3d"
+  ],
+  "added": "2026-12-25",
+  "logo": "/places/aceternity-ui/logo.png",
+  "screenshot": "/places/aceternity-ui/screenshot.jpg",
+  "highlights": [
+   "3D cards and pins",
+   "Globes and beams",
+   "Blocks and templates",
+   "Copy and paste"
+  ],
+  "template": "media-house"
+ },
+ {
+  "slug": "fancy-components",
+  "district": "creative",
+  "name": "Fancy Components",
+  "url": "https://fancycomponents.dev/",
+  "tagline": "Fancy React components for a fun web",
+  "desc": "Ready-to-use React components with a playful streak: moving type, physics, paths and image trails. Free and open source.",
+  "by": "Daniel Petho",
+  "creatorUrl": "https://x.com/nonzeroexitcode",
+  "tags": [
+   "react",
+   "typography",
+   "open source"
+  ],
+  "added": "2026-12-25",
+  "logo": "/places/fancy-components/logo.png",
+  "screenshot": "/places/fancy-components/screenshot.jpg",
+  "highlights": [
+   "Moving type",
+   "Real physics",
+   "Free and open source",
+   "Made to be fun"
+  ],
+  "template": "design-loft"
+ },
+ {
+  "slug": "kokonut-ui",
+  "district": "ai",
+  "name": "Kokonut UI",
+  "url": "https://kokonutui.com/",
+  "tagline": "React components for AI chat and agents",
+  "desc": "Open-source React components for AI chat and agents, plus the inputs, cards and buttons around them. Install with the shadcn CLI or MCP.",
+  "by": "Dorian Baffier",
+  "creatorUrl": "https://x.com/dorianbaffier",
+  "tags": [
+   "react",
+   "agents",
+   "open source"
+  ],
+  "added": "2026-12-25",
+  "logo": "/places/kokonut-ui/logo.png",
+  "screenshot": "/places/kokonut-ui/screenshot.jpg",
+  "highlights": [
+   "Chat and agents",
+   "Inputs, cards, buttons",
+   "shadcn CLI or MCP",
+   "Open source"
+  ],
+  "template": "compute-studio"
+ },
+ {
+  "slug": "prompt-kit",
+  "district": "ai",
+  "name": "Prompt Kit",
+  "url": "https://www.prompt-kit.com/",
+  "tagline": "Core building blocks for AI apps",
+  "desc": "Accessible, customisable components for AI interfaces: prompt inputs, messages, reasoning, tool calls and more. Built with React, shadcn/ui and Tailwind CSS.",
+  "by": "Julien Thibeaut",
+  "creatorUrl": "https://x.com/ibelick",
+  "tags": [
+   "react",
+   "chat",
+   "open source"
+  ],
+  "added": "2026-12-25",
+  "logo": "/places/prompt-kit/logo.png",
+  "screenshot": "/places/prompt-kit/screenshot.jpg",
+  "highlights": [
+   "Prompt inputs",
+   "Messages and reasoning",
+   "Tool calls",
+   "Open source"
+  ],
+  "template": "ai-lab"
+ },
+ {
+  "slug": "animata",
+  "district": "experiment",
+  "name": "Animata",
+  "url": "https://animata.design/",
+  "tagline": "Hand-made animations to copy and paste",
+  "desc": "Open-source React animations and widgets built with Tailwind CSS: playful text, tiny widgets, bento grids, image effects and buttons.",
+  "by": "Codse",
+  "creatorUrl": "https://github.com/codse",
+  "tags": [
+   "react",
+   "animation",
+   "open source"
+  ],
+  "added": "2026-12-25",
+  "logo": "/places/animata/logo.png",
+  "screenshot": "/places/animata/screenshot.jpg",
+  "highlights": [
+   "Tiny widgets",
+   "Playful text",
+   "Image effects",
+   "Open source"
+  ],
+  "template": "interactive-gallery"
+ },
+ {
+  "slug": "8bitcn",
+  "district": "experiment",
+  "name": "8bitcn/ui",
+  "url": "https://www.8bitcn.com/",
+  "tagline": "Retro 8-bit components for modern apps",
+  "desc": "A retro UI library of 8-bit styled shadcn/ui components, page blocks and game-ready interfaces for React.",
+  "by": "OrcDev",
+  "creatorUrl": "https://x.com/orcdev",
+  "tags": [
+   "react",
+   "retro",
+   "games"
+  ],
+  "added": "2026-12-25",
+  "logo": "/places/8bitcn/logo.png",
+  "screenshot": "/places/8bitcn/screenshot.jpg",
+  "highlights": [
+   "Pixel-perfect retro",
+   "Game-ready blocks",
+   "Works with shadcn/ui",
+   "Open source"
+  ],
+  "template": "experimental-pavilion"
+ },
+ {
+  "slug": "eldora-ui",
+  "district": "experiment",
+  "name": "Eldora UI",
+  "url": "https://www.eldoraui.site/",
+  "tagline": "Animated components for landing pages",
+  "desc": "Open-source animated React components for landing pages: globes, live lists, orbits, badges and text effects.",
+  "by": "Karthik Mudunuri",
+  "creatorUrl": "https://x.com/kartikmudunuri",
+  "tags": [
+   "react",
+   "motion",
+   "open source"
+  ],
+  "added": "2026-12-25",
+  "logo": "/places/eldora-ui/logo.png",
+  "screenshot": "/places/eldora-ui/screenshot.jpg",
+  "highlights": [
+   "Globes and orbits",
+   "Animated lists",
+   "Text effects",
+   "Open source"
+  ],
+  "template": "observatory"
+ },
+ {
+  "slug": "cult-ui",
+  "district": "maker",
+  "name": "Cult UI",
+  "url": "https://www.cult-ui.com/",
+  "tagline": "Animated shadcn/ui components and blocks",
+  "desc": "Open-source shadcn/ui components, animated blocks and templates you can copy into any TypeScript and Next.js project.",
+  "by": "Jordan Gilliam",
+  "creatorUrl": "https://x.com/nolansym",
+  "tags": [
+   "react",
+   "components",
+   "open source"
+  ],
+  "added": "2026-12-25",
+  "logo": "/places/cult-ui/logo.png",
+  "screenshot": "/places/cult-ui/screenshot.jpg",
+  "highlights": [
+   "Animated blocks",
+   "AI and workspace UI",
+   "Copy and paste",
+   "Open source"
+  ],
+  "template": "maker-tower"
+ },
+ {
+  "slug": "animate-ui",
+  "district": "maker",
+  "name": "Animate UI",
+  "url": "https://animate-ui.com/",
+  "tagline": "Animated primitives for React",
+  "desc": "Animated drop-in primitives for Radix UI, Base UI and React Aria, built with Motion. Swap the import and your components animate.",
+  "by": "Skyleen",
+  "creatorUrl": "https://x.com/imskyleen",
+  "tags": [
+   "react",
+   "motion",
+   "primitives"
+  ],
+  "added": "2026-12-25",
+  "logo": "/places/animate-ui/logo.png",
+  "screenshot": "/places/animate-ui/screenshot.jpg",
+  "highlights": [
+   "Drop-in primitives",
+   "Radix, Base UI, Aria",
+   "Animated backgrounds",
+   "Built with Motion"
+  ],
+  "template": "engineering-lab"
+ },
+ {
+  "slug": "smoothui",
+  "district": "maker",
+  "name": "SmoothUI",
+  "url": "https://smoothui.dev/",
+  "tagline": "React components with smooth motion",
+  "desc": "Animated React components with smooth Motion animations, compatible with shadcn/ui and customisable with Tailwind CSS.",
+  "by": "Edu Calvo",
+  "creatorUrl": "https://x.com/educalvolpz",
+  "tags": [
+   "react",
+   "motion",
+   "open source"
+  ],
+  "added": "2026-12-25",
+  "logo": "/places/smoothui/logo.png",
+  "screenshot": "/places/smoothui/screenshot.jpg",
+  "highlights": [
+   "300+ components",
+   "Smooth by default",
+   "Works with shadcn/ui",
+   "Open source"
+  ],
+  "template": "modular-factory"
+ },
+ {
+  "slug": "motion-primitives",
+  "district": "maker",
+  "name": "Motion-Primitives",
+  "url": "https://motion-primitives.com/",
+  "tagline": "An open-source kit for animated interfaces",
+  "desc": "An open-source UI kit for beautiful, animated interfaces, faster. Built for React, Next.js and Tailwind CSS.",
+  "by": "Julien Thibeaut",
+  "creatorUrl": "https://x.com/ibelick",
+  "tags": [
+   "react",
+   "motion",
+   "components"
+  ],
+  "added": "2026-12-25",
+  "logo": "/places/motion-primitives/logo.png",
+  "screenshot": "/places/motion-primitives/screenshot.jpg",
+  "highlights": [
+   "Text effects",
+   "Docks and dialogs",
+   "Copy and paste",
+   "Open source"
+  ],
+  "template": "workshop"
+ }
 ]

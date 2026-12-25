@@ -20,3 +20,6 @@ personal.html
 robots.txt
 sitemap.xml
 llms.txt
+
+# analytics snapshots: private, the repo is public (npm run stats)
+stats/

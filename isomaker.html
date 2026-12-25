@@ -99,7 +99,7 @@
   .kbd{font-size:10.5px;color:var(--faint);border:1px solid var(--line);border-radius:var(--r-s);padding:1px 5px;margin-left:2px}
 
   /* search dropdown */
-  .search{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));right:16px;width:340px;max-width:calc(100vw - 32px);z-index:7;padding:8px;overflow:hidden}
+  .search{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));right:16px;width:var(--bar-w,400px);max-width:calc(100vw - 32px);z-index:7;padding:8px;overflow:hidden}
   .search .field{display:flex;align-items:center;gap:8px;padding:0 10px;height:40px;border-radius:var(--r);background:rgba(255,255,255,.05);border:1px solid var(--line)}
   body[data-mode="day"] .search .field{background:rgba(20,30,80,.04)}
   .search input{flex:1;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px}
@@ -107,6 +107,25 @@
   .result{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);cursor:pointer}
   .result:hover,.result.sel{background:var(--hover)}
   .result .mono{width:28px;height:28px;font-size:12px}
+  a.result{color:inherit;text-decoration:none}
+  .result.comp>div:nth-child(2){min-width:0;flex:1} .result.comp small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .result.comp .d{flex:none} .result .pro{font-size:10px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:var(--r-s);padding:0 4px;margin-left:6px}
+  .result.comp{cursor:pointer}
+  .types{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 8px} .types button,.more{font:inherit;font-size:12px;color:var(--text);background:var(--hover);border:1px solid var(--line);border-radius:var(--r);padding:5px 9px;cursor:pointer}
+  .types button:hover,.more:hover,.types button:focus-visible{border-color:var(--line-strong)} .types small{color:var(--muted);margin-left:5px}
+  .more{margin:6px 8px;padding:8px}
+  .typechip{font:inherit;font-size:12px;color:var(--text);background:var(--hover);border:1px solid var(--line-strong);border-radius:var(--r);padding:3px 8px;cursor:pointer;white-space:nowrap}
+  .cprev{position:fixed;z-index:7;left:calc(50% + var(--bar-w,400px)/2 + 8px);bottom:calc(78px + env(safe-area-inset-bottom,0px));width:min(560px,calc(50vw - var(--bar-w,400px)/2 - 24px));height:min(480px,calc(100vh - 176px));padding:8px;border-radius:18px;display:flex;flex-direction:column;gap:8px}
+  .cprev[hidden]{display:none} .cp-head{display:flex;align-items:center;gap:10px;padding:2px 2px 0} .cp-head .mono{width:28px;height:28px;font-size:12px}
+  .cp-head>div:nth-child(2){min-width:0;flex:1} .cp-head b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .cp-head small{color:var(--muted);font-size:11.5px}
+  .search input{min-width:0} .typechip:not([hidden])~.kbd{display:none}
+  .cp-head .btn{text-decoration:none;height:32px;font-size:12.5px;flex:none}
+  .cp-stage{position:relative;flex:1;min-height:0;border-radius:12px;overflow:hidden;background:#0c0e1c;border:1px solid var(--line)}
+  .cp-stage iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;background:#fff;opacity:0;transition:opacity .25s} .cp-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .25s}
+  .cp-stage.ready iframe,.cp-stage.ready img{opacity:1} .cp-wait{position:absolute;inset:0;display:grid;place-items:center;color:#b6bbd6;font-size:12px} .cp-stage.ready .cp-wait{display:none}
+  @media (max-width:1099px){ .cprev{left:16px;right:16px;width:auto;max-width:560px;margin:0 auto;z-index:8;height:min(560px,calc(100vh - 190px))} }
+  body.in-interior .cprev{display:none}
+  .results h4{margin:8px 10px 4px;font-size:11px;font-weight:600;color:var(--muted)}
   .result b{font-weight:600;display:block;font-size:13px}
   .result small{color:var(--muted);font-size:11.5px}
   .result .d{margin-left:auto;font-size:11px;color:var(--faint);display:flex;align-items:center;gap:6px}
@@ -437,11 +456,11 @@
   /* pills */
   .tr.panel,.br.panel,.districts.panel,.ibar.panel,.ipill.panel,.toast.panel,.bl.panel{border-radius:999px}
   /* sheets with reading in them get a deeper blur and a little tint, like the museum's pop-overs */
-  .irank.panel,.side.panel,.modal-card.panel,.search.panel,.info-pop.panel,.tooltip.panel{background:rgba(14,16,36,.42);
+  .irank.panel,.side.panel,.modal-card.panel,.search.panel,.cprev.panel,.info-pop.panel,.tooltip.panel{background:rgba(14,16,36,.42);
     -webkit-backdrop-filter:blur(14px) saturate(1.5) brightness(.92) contrast(.68);backdrop-filter:blur(14px) saturate(1.5) brightness(.92) contrast(.68)}
   .side.panel,.modal-card.panel{border-radius:22px} .irank.panel,.search.panel,.info-pop.panel{border-radius:18px}
   body[data-mode="day"] .panel{background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1.5px rgba(0,0,0,.06),inset 0 0 5px rgba(0,0,0,.04),0 2px 22px rgba(30,24,18,.13),0 1px 3px rgba(30,24,18,.08)}
-  body[data-mode="day"] .irank.panel,body[data-mode="day"] .side.panel,body[data-mode="day"] .modal-card.panel,body[data-mode="day"] .search.panel,body[data-mode="day"] .info-pop.panel,body[data-mode="day"] .tooltip.panel{background:rgba(255,255,255,.6)}
+  body[data-mode="day"] .irank.panel,body[data-mode="day"] .side.panel,body[data-mode="day"] .modal-card.panel,body[data-mode="day"] .search.panel,body[data-mode="day"] .cprev.panel,body[data-mode="day"] .info-pop.panel,body[data-mode="day"] .tooltip.panel{background:rgba(255,255,255,.6)}
   /* buttons sit straight on the glass; the selected one is a raised lighter pill; Join keeps action/primary */
   .tr .btn,.ibar .btn{border-radius:999px}
   .tr .btn:not(.primary):hover,.ibar .btn:hover{background:rgba(255,255,255,.1)}
@@ -549,6 +568,20 @@
     window.va = window.va || function(){ (window.vaq = window.vaq || []).push(arguments); };
     var vs = document.createElement('script'); vs.defer = true; vs.src = '/_vercel/insights/script.js'; document.head.appendChild(vs);
   }
+  // Every custom event goes through here. Never pass names, emails or other personal details.
+  // (Vercel only records custom events on Pro.) Add ?debug locally to see them in the console.
+  function track(name,data){ try{ if(window.va) window.va('event',{ name:name, data:data||{} });
+    else if(/[?&]debug\b/.test(location.search) || window.trackDebug) console.log('[track]',name,JSON.stringify(data||{})); }catch(e){} }
+  if(/[?&]debug\b/.test(location.search)) window.trackDebug = true;   // the address bar drops the query later
+  // links that leave Isomaker, from the world's panels and the written directory alike
+  ['click','auxclick'].forEach(function(t){ document.addEventListener(t,function(e){
+    if(t==='auxclick' && e.button!==1) return;
+    var a=e.target.closest && e.target.closest('a[href^="http"]'); if(!a || /(^|\.)isomaker\.club$/.test(a.hostname)) return;
+    var m=location.pathname.match(/^\/place\/([^\/]+)/), dt=a.closest('dd') && a.closest('dd').previousElementSibling;
+    var kind= a.hostname==='ruthvikvaidya.in'? 'author' : a.closest('.byline') || (dt && dt.textContent==='Made by')? 'maker'
+      : /^(apps\.apple\.com|play\.google\.com)$/.test(a.hostname)? 'store' : 'tool';
+    var c=a.dataset.component; track('Outbound click',{ place:a.dataset.place || (m? decodeURIComponent(m[1]) : ''), kind:c? 'component' : kind, host:a.hostname, component:c||'' });
+  },true); });
 </script>
 <script type="importmap">
 { "imports": {
@@ -575,13 +608,14 @@
 <button class="dist-btn panel" id="distBtn" aria-label="Districts" aria-expanded="false" aria-controls="districtChips"><span class="dots" aria-hidden="true"></span><span data-i="chevDown"></span></button>
 
 <div class="tr panel">
-  <button class="btn" id="findBtn" title="Find a place (/)"><span data-i="search"></span><span class="t">Find place</span><span class="kbd">/</span></button>
+  <button class="btn" id="findBtn" title="Find a place (/)"><span data-i="search"></span><span class="t">Search</span><span class="kbd">/</span></button>
   <button class="btn" id="wanderBtn" title="Wander (W)"><span data-i="shuffle"></span><span class="t">Wander</span></button>
   <button class="btn primary" id="addBtn"><span data-i="plus"></span><span class="t">Submit your tool</span></button>
 </div>
 
+<div class="cprev panel" id="cprev" hidden></div>
 <div class="search panel" id="search" hidden>
-  <div class="field"><span data-i="search"></span><input id="searchInput" placeholder="Search tools, makers, districts…" autocomplete="off" /><span class="kbd">esc</span></div>
+  <div class="field"><span data-i="search"></span><button type="button" class="typechip" id="typeChip" hidden></button><input id="searchInput" placeholder="Search components, tools, makers…" autocomplete="off" /><span class="kbd">esc</span></div>
   <div class="results" id="results"></div>
 </div>
 
@@ -1788,6 +1822,7 @@ function applyMode(){
   fallUniforms.uI.value=cur.fall; bloom.strength=cur.bloom;
   if(cloudMat){ cloudMat.color.copy(cur.cloud); cloudMat.emissiveIntensity=cur.cloudE; }
   if(fireflies) fireflies.material.opacity=cur.fire;
+  spotlight.sync();
   if(world.poolMat) world.poolMat.opacity=cur.pool;
   for(const l of orbLights) l.intensity=cur.orbL;
   for(const b of beamUniforms) b.uI.value=cur.beam;
@@ -1969,6 +2004,38 @@ document.querySelector('#distBtn .dots').innerHTML=ORDER.map(k=>`<i style="backg
 })();
 function setDist(on){ document.body.classList.toggle('dist-open',on); $('distBtn').setAttribute('aria-expanded',on); }
 $('distBtn').onclick=e=>{ e.stopPropagation(); setDist(!document.body.classList.contains('dist-open')); };
+/* Search spotlight: the buildings of matching libraries get a beam and every other building goes dark.
+   Materials are shared between buildings, so dimmed ones wear darker copies and get their own back after. */
+const spotlight=(()=>{ const swapped=[], copies=new Map(), beams=[]; let key='';
+  const dimOf=m=>{ if(!(m.isMeshStandardMaterial||m.isMeshBasicMaterial)) return m; let c=copies.get(m); if(!c){ c=m.clone(); c.onBeforeCompile=m.onBeforeCompile; c.customProgramCacheKey=m.customProgramCacheKey; copies.set(m,c); } return c; };
+  const sync=()=>{ for(const [m,c] of copies){ c.color.copy(m.color).multiplyScalar(m.isMeshBasicMaterial? .1 : .3); if(c.emissive) c.emissiveIntensity=m.emissiveIntensity*.06; } };
+  const clear=()=>{ for(const [o,m] of swapped) o.material=m; swapped.length=0; for(const c of copies.values()) c.dispose(); copies.clear();
+    for(const b of beams){ scene.remove(b); b.children.forEach(x=>x.material.dispose()); } beams.length=0; key=''; if(!side.classList.contains('open')) $('labels').classList.remove('labels-dim'); };
+  // glide so the lit buildings sit beside the search panel (above it on phones); closing the search glides back
+  let timer=0, before=null, framed=null;
+  const same=(a,b)=>a.zoom===b.zoom && a.az===b.az && a.target.equals(b.target), copy=()=>({ target:goal.target.clone(), zoom:goal.zoom, az:goal.az });
+  function frameLit(lit){ if(!key || search.hidden || interior.active) return; const { R:Rv, F }=camVecs(goal.az), box=search.getBoundingClientRect(), wide=innerWidth>=760;
+    const area= wide? { x:16, y:90, w:box.left-32, h:innerHeight-190 } : { x:0, y:90, w:innerWidth, h:Math.max(160,box.top-100) };
+    const pts=lit.map(p=>{ const w=new THREE.Vector3(); p.obj.getWorldPosition(w); return { u:w.dot(Rv), v:w.dot(F)*.577, h:(p.height||4)*.816 }; });
+    const u0=Math.min(...pts.map(p=>p.u)), u1=Math.max(...pts.map(p=>p.u)), v0=Math.min(...pts.map(p=>p.v)), v1=Math.max(...pts.map(p=>p.v+p.h));
+    if(!before) before=copy();
+    goal.zoom=Math.max(fitZoom(),Math.min(2.4, VIEW_H/innerHeight*Math.min(area.w/(u1-u0+12), area.h/(v1-v0+14)))); const upp=VIEW_H/goal.zoom/innerHeight;
+    const u=(u0+u1)/2-(area.x+area.w/2-innerWidth/2)*upp, v=(v0+v1)/2+(area.y+area.h/2-innerHeight/2)*upp;
+    goal.target.set(0,0,0).addScaledVector(Rv,u).addScaledVector(F,v/.577); clampGoal(); framed=copy(); }
+  function off(){ clearTimeout(timer); clear(); if(before && framed && same(goal,framed)){ goal.target.copy(before.target); goal.zoom=before.zoom; goal.az=before.az; } before=framed=null; }
+  // a place pinned into its landmark's top 10 has no building of its own, so the landmark stands in for it
+  const standIn=p=>p.obj? p : world.districts[p.district]?.landmark;
+  function show(list){ const lit=[...new Set(list.map(standIn).filter(p=>p&&p.obj))], k=lit.map(p=>p.id).sort().join(); if(k===key) return; if(!lit.length) return off(); clear(); key=k; $('labels').classList.add('labels-dim');
+    clearTimeout(timer); timer=setTimeout(()=>frameLit(lit),350);
+    const on=new Set(lit.map(p=>p.obj)), all=new Set([...places.map(p=>p.obj),...Object.values(world.districts).map(d=>d.landmark.obj)]);
+    for(const g of all){ if(!g || on.has(g)) continue; g.traverse(o=>{ if(!o.isMesh) return; swapped.push([o,o.material]); o.material=Array.isArray(o.material)? o.material.map(dimOf) : dimOf(o.material); }); }
+    sync();
+    for(const p of lit){ const c=new THREE.Color(DISTRICTS[p.district].color), g=new THREE.Group(), beam=selBeamMat.clone(), ring=selMat.clone();
+      beam.uniforms.uCol.value.copy(c).multiplyScalar(2.6); ring.color.copy(c).multiplyScalar(3); ring.opacity=1;
+      g.add(new THREE.Mesh(selRing.children[0].geometry,ring), new THREE.Mesh(selRing.children[1].geometry,beam)); g.children.forEach(noPick);
+      p.obj.getWorldPosition(g.position); g.position.y=GROUND+.07; const w=p.landmark?2.6:1; g.scale.set(w,p.landmark?1.7:1.3,w); scene.add(g); beams.push(g); } }
+  return { show, clear:off, sync, get on(){ return !!key; }, get count(){ return beams.length; } }; })();
+
 addEventListener('pointerdown',e=>{ if(document.body.classList.contains('dist-open') && !$('distBtn').contains(e.target) && !chips.contains(e.target)) setDist(false); });
 
 function mono(p){ const c=DISTRICTS[p.district]?.color||COMMONS.color;
@@ -1993,6 +2060,7 @@ function nearbyPlaces(p,same=3,other=1){ if(!p.obj) return [];
   const ranked=places.filter(x=>x!==p && x.obj && !x.demo).map(x=>{ x.obj.getWorldPosition(b); return { x, d:a.distanceTo(b) }; }).sort((u,v)=>u.d-v.d);
   return [...ranked.filter(o=>o.x.district===p.district).slice(0,same), ...ranked.filter(o=>o.x.district!==p.district).slice(0,other)].map(o=>o.x); }
 function openPlace(p,opt={}){
+  if(!search.hidden) closeSearch();
   if(p.id==='observatory') return openAbout();
   // a place that lives inside a landmark opens there
   if(p.top && !(interior.active && interior.key===p.district)){ if(interior.active){ if(interior.busy) return; showInterior(p.district); } else return enterInterior(p.district,p); }
@@ -2103,20 +2171,103 @@ addEventListener('pointerdown',e=>{ if(document.body.classList.contains('info-op
 
 /* search */
 const search=$('search'), sInput=$('searchInput'), results=$('results'); let sel=0, found=[];
-function openSearch(){ search.hidden=false; sInput.value=''; renderResults(); setTimeout(()=>sInput.focus(),0); $('findBtn').classList.add('on'); }
-function closeSearch(){ search.hidden=true; $('findBtn').classList.remove('on'); }
-function renderResults(){ const q=sInput.value.trim().toLowerCase();
-  found=places.filter(p=>!q || [p.name,p.tagline,p.by,p.url,DISTRICTS[p.district].short,...(p.tags||[])].join(' ').toLowerCase().includes(q)).slice(0,40); sel=0;
-  results.innerHTML=found.length? found.map(placeRow).join('') : `<div class="empty">Nothing here yet. <br>Maybe it's yours to add?</div>`;
-  highlight(); results.querySelectorAll('.result').forEach((el,i)=>el.onclick=()=>{ closeSearch(); openPlace(found[i]); }); }
+// Components inside the libraries (components.json, rebuilt with npm run components), loaded when search first opens
+let COMPONENTS=null;
+function loadComponents(){ if(COMPONENTS) return; COMPONENTS=[];
+  fetch('/components.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(list=>{ const by=new Map(places.map(p=>[slugOf(p),p]));
+    COMPONENTS=list.filter(c=>by.has(c.lib) && safeUrl(c.url)).map(c=>{ const p=by.get(c.lib); return { ...c, p, n:words(c.name), k:(c.name+' '+new URL(c.url).pathname).toLowerCase(), a:words(c.alt||''), t:words(c.desc), l:words(p.name) }; });
+    if(!search.hidden) renderResults(); }).catch(()=>{ COMPONENTS=null; }); }
+const words=t=>t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+// different names for the same thing; a search for one finds the others, ranked below real matches
+const SAME=['toggle switch','bell notification','toast notification snackbar banner','modal dialog popup','drawer sheet','loader spinner loading skeleton','dropdown menu select',
+  'number counter ticker','accordion collapse collapsible','tooltip popover hint','carousel slider slideshow','chip tag badge pill','like heart favorite favourite','todo task checklist',
+  'chart graph','search find','upload dropzone','card tile','cursor pointer','avatar profile','otp passcode','calendar date','marquee ticker','stepper steps','orb sphere','nav navigation navbar dock'].map(g=>g.split(' '));
+const FILLER=new Set(['a','an','the','for','of','with','and','in','react','css','ui','component','components']);
+function findComponents(q){ let ts=words(q); const core=ts.filter(t=>!FILLER.has(t)); if(core.length) ts=core; else return [];
+  if(q.length<2 || !COMPONENTS?.length) return [];
+  const terms=ts.map(t=>{ const one=/(ch|sh|x|ss)es$/.test(t)? t.slice(0,-2) : t.length>3 && /[^s]s$/.test(t)? t.slice(0,-1) : t;
+    return { t:one, same:[...new Set(SAME.filter(g=>g.includes(one)).flat())].filter(x=>x!==one) }; });
+  const byName=COMPONENTS.filter(c=>c.p.name.toLowerCase()===q); if(byName.length) return byName;   // a library's own name lists everything in it
+  const out=[];
+  for(const c of COMPONENTS){ let score=0, own=false;
+    for(const { t,same } of terms){ const starts=w=>w.startsWith(t);
+      const v= c.n.includes(t)? 12 : c.n.some(starts)? 9 : c.n.some(w=>same.includes(w))? 6 : c.a.some(starts)? 5 : t.length>3 && c.t.some(starts)? 3 : c.l.some(starts)? 1 : 0;
+      if(!v){ score=0; break; } if(v>1) own=true; score+=v; }
+    if(score) out.push({ c, score:score + (own?.5:0) - c.n.length*.1 }); }
+  return spread(out); }
+// best first, but one library can't fill the top: each further result from the same library counts a little less
+function spread(list){ const by=(a,b)=>b.score-a.score || a.c.name.localeCompare(b.c.name), seen={};
+  list.sort(by); for(const x of list){ const n=seen[x.c.lib]=(seen[x.c.lib]||0)+1; x.score-=(n-1)*1.2; } return list.sort(by).map(x=>x.c); }
+// what people browse for; a component belongs to every type its name or address matches
+const TYPES=[['Buttons',/\bbuttons?\b/],['Toggles',/\b(toggles?|toggler|switch)\b/],['Loaders',/\b(loaders?|loading|spinner|skeleton|progress)\b/],['Text effects',/\btext\b|\/texts?\/|text-animations|typewriter|typing/],
+  ['Backgrounds',/\/backgrounds?\/|\bbackgrounds?\b/],['Cards',/\bcards?\b/],['Menus and docks',/\b(menu|dropdown|dock|navbar|nav|navigation|sidebar)\b/],['Tabs',/\btabs?\b/],['Dialogs',/\b(modal|dialog|drawer|sheet|popover|popup)\b/],
+  ['Notifications',/\b(toasts?|notifications?|notification|notify|alert|banner|bell)\b/],['Inputs',/\b(input|field|textarea|otp|select|picker|slider|checkbox|radio|dropzone|upload)\b/],['Numbers',/\b(numbers?|counter|odometer|ticker)\b/],
+  ['Carousels',/\b(carousel|marquee|slideshow|gallery)\b/],['Charts',/\b(charts?|graph|sparkline|donut|heatmap)\b/],['Cursors',/\bcursor\b/],['AI and chat',/\b(ai|agents?|prompt|chat|reasoning|thinking|voice|message)\b/],['Glows and borders',/\b(glow|border|beams?|shimmer|shine|shining)\b/]];
+let type=null; const ofType=k=>{ const re=TYPES.find(t=>t[0]===k)[1]; return COMPONENTS.filter(c=>re.test(c.k)); };
+function setType(k){ type=k; $('typeChip').hidden=!k; $('typeChip').innerHTML=k? `${esc(k)} ×` : ''; $('typeChip').setAttribute('aria-label',k?`Stop browsing ${k}`:''); sInput.placeholder=k? 'Narrow it down…' : 'Search components, tools, makers…'; sInput.value=''; if(k) track('Browse type',{ type:k }); renderResults(); if(wideSearch()) sInput.focus(); }
+$('typeChip').onclick=()=>setType(null);
+// wide screens preview beside the list and a click opens the component; smaller ones preview first, with Open inside
+const wideSearch=()=>innerWidth>=1100;
+function compRow(c){ const w=wideSearch(), tag=w?'a':'div'; return `<${tag} class="result comp" ${w?`href="${esc(c.url)}" target="_blank" rel="noopener" data-place="${esc(c.lib)}" data-component="${esc(c.name)}"`:'role="button"'}>${mono(c.p)}<div><b>${esc(c.name)}${c.pro?'<span class="pro">Pro</span>':''}</b><small>${esc(c.desc)}</small></div><span class="d">${esc(c.p.name)}</span></${tag}>`; }
+
+/* Component preview: the library's own page, live, inside a frame. Nothing of theirs is copied or cropped, so credit,
+   licence and updates stay with them. Libraries that don't allow framing show the preview image they publish instead. */
+const lastPart=u=>new URL(u).pathname.split('/').filter(Boolean).pop();
+const PREVIEW={ 'bencho':c=>({ img:`https://bencho.dev/covers/${lastPart(c.url)}.jpg` }), 'transitions-dev':c=>({ frame:`https://transitions.dev/detail.html?t=${lastPart(c.url)}` }) };
+const preview=(()=>{ const box=$('cprev'); let timer=0, now=null;
+  function hide(){ clearTimeout(timer); now=null; box.hidden=true; box.innerHTML=''; }
+  function show(c){ clearTimeout(timer); if(now===c || search.hidden) return; now=c; const src=(PREVIEW[c.lib]||(c=>({ frame:c.url })))(c);
+    box.hidden=false; box.innerHTML=`<div class="cp-head">${mono(c.p)}<div><b>${esc(c.name)}</b><small>${src.img?'Image':'Live'} from ${esc(host(c.url))}</small></div><a class="btn primary" href="${esc(c.url)}" target="_blank" rel="noopener" data-place="${esc(c.lib)}" data-component="${esc(c.name)}">Open ${icon('ext')}</a><button type="button" class="icon-btn" aria-label="Close preview">${icon('x')}</button></div><div class="cp-stage"><span class="cp-wait">Loading preview…</span></div>`;
+    box.querySelector('button').onclick=()=>wideSearch()? closeSearch() : hide();
+    const stage=box.querySelector('.cp-stage'), ready=()=>{ if(now===c) stage.classList.add('ready'); };
+    if(src.img){ const im=new Image(); im.alt=`${c.name} from ${c.p.name}`; im.onload=ready; im.onerror=()=>{ if(now===c) stage.querySelector('.cp-wait').textContent='No preview for this one. Open it to see it live.'; }; im.src=src.img; stage.append(im); return; }
+    // a fresh frame each time, so previews never add to the browser's back button
+    const f=document.createElement('iframe'), W=stage.clientWidth, H=stage.clientHeight, vw=wideSearch()? 800 : Math.max(W,390), k=W/vw;
+    f.title=`${c.name} from ${c.p.name}`; f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox'); f.referrerPolicy='strict-origin-when-cross-origin';
+    f.style.cssText=`width:${vw}px;height:${Math.ceil(H/k)}px;transform:scale(${k})`;
+    let over=false; box.onpointerenter=()=>over=true; box.onpointerleave=()=>over=false;
+    f.onload=()=>{ ready(); if(!over && document.activeElement===f && wideSearch()) sInput.focus(); };   // a page that grabs focus on load must not interrupt typing
+    f.src=src.frame; stage.append(f); }
+  // only once the pointer, arrow keys or typing settle, so passing over a list doesn't load every page in it
+  function soon(c,ms){ clearTimeout(timer); if(!c || !c.lib) return hide(); if(c!==now) timer=setTimeout(()=>show(c),ms); }
+  return { show, soon, hide, get now(){ return now; } }; })();
+
+// the search panel is exactly as wide as the bar it opens from
+const syncBar=()=>document.documentElement.style.setProperty('--bar-w',$('findBtn').parentElement.offsetWidth+'px');
+addEventListener('resize',syncBar);
+function openSearch(){ syncBar(); search.hidden=false; loadComponents(); type=null; $('typeChip').hidden=true; sInput.placeholder='Search components, tools, makers…'; sInput.value=''; renderResults(); setTimeout(()=>sInput.focus(),0); $('findBtn').classList.add('on'); }
+function closeSearch(){ search.hidden=true; $('findBtn').classList.remove('on'); preview.hide(); spotlight.clear(); }
+let limit=40;
+function renderResults(more){ const q=sInput.value.trim().toLowerCase(), top=results.scrollTop; limit=more===true? limit+40 : 40;
+  let cs=findComponents(q); if(type && COMPONENTS?.length){ const all=ofType(type); cs=q? cs.filter(c=>all.includes(c)) : spread(all.map(c=>({ c, score:-c.n.length }))); }
+  const ps=type? [] : places.filter(p=>!q || [p.name,p.tagline,p.by,p.url,DISTRICTS[p.district].short,...(p.tags||[])].join(' ').toLowerCase().includes(q)).slice(0,40), libs=new Set(cs.map(c=>c.p)), shown=cs.slice(0,limit);
+  const placesFirst=q && ps.some(p=>p.name.toLowerCase().startsWith(q));   // looking for a place by its name
+  const cHtml=cs.length? `<h4>${cs.length} component${cs.length>1?'s':''} in ${libs.size===1? esc(cs[0].p.name) : libs.size+' libraries'}</h4>${shown.map(compRow).join('')}${cs.length>limit?`<button type="button" class="more">Show ${Math.min(40,cs.length-limit)} more</button>`:''}` : '';
+  const pHtml=ps.length? (cs.length||!q?'<h4>Places</h4>':'')+ps.map(placeRow).join('') : '';
+  const tHtml=!q && !type && COMPONENTS?.length? `<h4>Browse ${COMPONENTS.length.toLocaleString()} components</h4><div class="types">${TYPES.map(([k])=>`<button type="button" data-type="${esc(k)}">${esc(k)}<small>${ofType(k).length}</small></button>`).join('')}</div>` : '';
+  found=placesFirst? [...ps,...shown] : [...shown,...ps]; if(more!==true) sel=0;
+  results.innerHTML=found.length? tHtml+(placesFirst? pHtml+cHtml : cHtml+pHtml) : `<div class="empty">Nothing here yet. <br>Maybe it's yours to add?</div>`;
+  results.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>setType(b.dataset.type)); const mb=results.querySelector('.more'); if(mb) mb.onclick=()=>renderResults(true);
+  spotlight.show([...libs]); if(more!==true) highlight(); results.scrollTop=more===true? top : 0;
+  if(more!==true){ if(wideSearch()) preview.soon((q||type)? found[0] : null,700); else preview.hide(); }
+  results.querySelectorAll('.result').forEach((el,i)=>{ const x=found[i];
+    if(!x.lib){ el.onclick=()=>{ trackPick(x); closeSearch(); openPlace(x); }; return; }
+    el.addEventListener('click',()=>{ trackPick(x); if(!wideSearch()){ sInput.blur(); preview.show(x); } });
+    if(wideSearch()) el.addEventListener('pointerenter',()=>{ sel=i; results.querySelectorAll('.result.sel').forEach(e=>e.classList.remove('sel')); el.classList.add('sel'); preview.soon(x,300); }); }); }
 function highlight(){ results.querySelectorAll('.result').forEach((el,i)=>{ el.classList.toggle('sel',i===sel); if(i===sel) el.scrollIntoView({block:'nearest'}); }); }
-sInput.addEventListener('input',renderResults);
-sInput.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'){ sel=Math.min(found.length-1,sel+1); highlight(); e.preventDefault(); }
-  else if(e.key==='ArrowUp'){ sel=Math.max(0,sel-1); highlight(); e.preventDefault(); }
-  else if(e.key==='Enter' && found[sel]){ closeSearch(); openPlace(found[sel]); }
+// what people look for: the search that led to a place, and searches that found nothing once typing pauses
+const searchTerm=()=>{ const q=sInput.value.trim().toLowerCase().slice(0,40); return q.includes('@')? '' : q; };
+const trackPick=x=>track('Search pick',{ query:searchTerm(), place:x.lib||slugOf(x), component:x.lib? x.name : '' });
+let missTimer=0, lastMiss='';
+sInput.addEventListener('input',()=>{ renderResults(); clearTimeout(missTimer);
+  missTimer=setTimeout(()=>{ const q=searchTerm(); if(q.length>1 && !found.length && q!==lastMiss){ lastMiss=q; track('Search miss',{ query:q }); } },1200); });
+sInput.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'){ sel=Math.min(found.length-1,sel+1); highlight(); if(wideSearch()) preview.soon(found[sel],300); e.preventDefault(); }
+  else if(e.key==='ArrowUp'){ sel=Math.max(0,sel-1); highlight(); if(wideSearch()) preview.soon(found[sel],300); e.preventDefault(); }
+  else if(e.key==='Enter' && found[sel]){ results.querySelectorAll('.result')[sel].click(); }
+  else if(e.key==='Backspace' && type && !sInput.value){ setType(null); }
   else if(e.key==='Escape'){ closeSearch(); } });
 $('findBtn').onclick=()=>search.hidden?openSearch():closeSearch();
-document.addEventListener('pointerdown',e=>{ if(!search.hidden && !search.contains(e.target) && !$('findBtn').contains(e.target)) closeSearch(); });
+document.addEventListener('pointerdown',e=>{ if(!search.hidden && !search.contains(e.target) && !$('cprev').contains(e.target) && !$('findBtn').contains(e.target) && !(spotlight.on && e.target.closest('canvas'))) closeSearch(); });   // with buildings lit up, the world can still be explored
 
 /* wander */
 function startWander(){ if(wander) return stopWander(); $('wanderBtn').classList.add('on'); closeSide(); wander={ next:0, last:null }; }
@@ -2142,7 +2293,7 @@ const modal=$('modal'), form=$('addForm');
 const dc=$('districtChoice');
 dc.innerHTML=ORDER.map((k,i)=>`<input type="radio" name="district" id="d-${k}" value="${k}" ${i===0?'checked':''}><label for="d-${k}" style="--c:${DISTRICTS[k].color}"><span class="dot" style="color:${DISTRICTS[k].color}"></span>${DISTRICTS[k].short}</label>`).join('');
 function showModalView(v){ form.hidden=v!=='form'; $('reserved').hidden=v!=='done'; $('lookup').hidden=v!=='lookup'; modal.querySelector('.modal-card').classList.toggle('done',v!=='form'); }
-function openModal(k){ form.reset(); showModalView('form'); $('formError').textContent=''; if(k) $('d-'+k).checked=true; modal.hidden=false; stopWander(); setTimeout(()=>form.elements.name.focus(),30); }
+function openModal(k){ form.reset(); showModalView('form'); $('formError').textContent=''; if(k) $('d-'+k).checked=true; modal.hidden=false; track('Submit opened',{ district:k||'' }); stopWander(); setTimeout(()=>form.elements.name.focus(),30); }
 function closeModal(){ modal.hidden=true; }
 $('addBtn').onclick=()=>openModal();
 modal.addEventListener('click',e=>{ if(e.target===modal || e.target.closest('[data-close]')) closeModal(); });
@@ -2187,6 +2338,7 @@ form.addEventListener('submit',async e=>{ e.preventDefault(); const f=new FormDa
   try{ await sendReservation(data); }
   catch(x){ err.textContent= x.message==='closed'? 'Submissions open very soon — check back shortly.' : 'Couldn’t send your submission. Check your connection and try again.'; return; }
   finally{ btn.disabled=false; lbl.textContent='Submit tool'; }
+  track('Tool submitted',{ district:k, referred:!!data.referredBy });
   Referral.noteReserved(); Referral.remember(code); showModalView('done');
   $('reservedMsg').textContent=`${name} is in the queue for the ${D.name}. We’ll email ${email} when Isomaker opens, and it will be among the first tools considered for ${D.lm}.`;
   $('refLink').value=Referral.link(code);
@@ -2202,7 +2354,7 @@ $('copyRef').onclick=async()=>{ const b=$('copyRef'); try{ await navigator.clipb
 
 /* keyboard */
 addEventListener('keydown',e=>{ const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
-  if(e.key==='Escape'){ if(document.body.classList.contains('dist-open')) return setDist(false); if(document.body.classList.contains('info-open')) return setInfo(false); if(document.body.classList.contains('ctl-open')) return setCtl(false); if(document.body.classList.contains('rank-open') && !side.classList.contains('open')) return setRank(false); if(!$('shareModal').hidden) closeShareCard(); else if(!modal.hidden) closeModal(); else if(!search.hidden) closeSearch(); else if(interior.active && !side.classList.contains('open')) exitInterior(); else { closeSide(); stopWander(); } return; }
+  if(e.key==='Escape'){ if(document.body.classList.contains('dist-open')) return setDist(false); if(document.body.classList.contains('info-open')) return setInfo(false); if(document.body.classList.contains('ctl-open')) return setCtl(false); if(document.body.classList.contains('rank-open') && !side.classList.contains('open')) return setRank(false); if(!$('shareModal').hidden) closeShareCard(); else if(!modal.hidden) closeModal(); else if(!search.hidden){ if(!wideSearch() && preview.now) preview.hide(); else closeSearch(); } else if(interior.active && !side.classList.contains('open')) exitInterior(); else { closeSide(); stopWander(); } return; }
   if(typing || !modal.hidden) return;
   const k=e.key.toLowerCase(); const { R:Rv, F }=camVecs(goal.az); const step=12/goal.zoom;
   if(interior.active){ if(k==='q') interior.goalAz-=Math.PI/2; else if(k==='e') interior.goalAz+=Math.PI/2; else if(k==='+'||k==='=') izoom(1.3); else if(k==='-'||k==='_') izoom(1/1.3);
@@ -2632,6 +2784,7 @@ function setUrl(params){ try{ const q=new URLSearchParams(params||{}); let path=
   const qs=q.toString().replace(/=(&|$)/g,'$1');
   history.replaceState(null,'',path+(qs?'?'+qs:'')+location.hash); }catch(e){} }
 function shareLink(params,text,p){
+  track('Share',{ channel:'link', what:params.place||params.district||params.inside||Object.keys(params)[0]||'' });
   const u=new URL(SITE); for(const [k,v] of Object.entries(params)){ if(k==='place') u.pathname='/place/'+encodeURIComponent(v); else u.searchParams.set(k,v); }
   let mine=null; try{ mine=localStorage.getItem('isomaker.ref'); }catch(e){} if(mine) u.searchParams.set('ref',mine);
   const url=u.toString().replace(/=(&|$)/g,'$1');
@@ -2889,8 +3042,8 @@ function cardDiorama(p){
   return S;
 }
 function cardRoundRect(x,X,Y,w,h,rad){ x.beginPath(); x.roundRect(X,Y,w,h,rad); }
-function cardLogo(x,X,Y,s){ const g=x.createConicGradient(Math.PI*210/180,X+s/2,Y+s/2); g.addColorStop(0,'#ff3d7f'); g.addColorStop(.33,'#ff8a3d'); g.addColorStop(.66,'#ffcf5c'); g.addColorStop(1,'#ff3d7f');
-  x.fillStyle=g; cardRoundRect(x,X,Y,s,s,s*.26); x.fill(); x.strokeStyle='#fff'; x.lineWidth=s*.085; x.beginPath(); x.arc(X+s/2,Y+s/2,s*.22,0,7); x.stroke(); }
+let cardMark=null;   // the cube, loaded by renderPlaceCard before it draws
+function cardLogo(x,X,Y,s){ if(cardMark) x.drawImage(cardMark,X,Y,s,s); }
 function cardWrap(x,text,max,lines){ const words=String(text||'').split(/\s+/), out=[]; let cur='';
   for(const w of words){ const t=cur? cur+' '+w : w; if(x.measureText(t).width>max && cur){ out.push(cur); cur=w; if(out.length===lines) break; } else cur=t; }
   if(out.length<lines && cur) out.push(cur); if(out.length===lines && words.join(' ')!==out.join(' ')) out[lines-1]=out[lines-1].replace(/\s*\S*$/,'')+'…'; return out; }
@@ -2975,7 +3128,7 @@ function cardText(x,p,f,blur){ const D=DISTRICTS[p.district], acc=accentOf(p), s
 }
 async function renderPlaceCard(p,f='square'){ const key=p.id+'|'+f; if(cardCache.has(key)) return cardCache.get(key);
   const { W, H }=CARD_FMT[f], sq=f!=='og', tall=f==='portrait';
-  await document.fonts.ready;
+  await document.fonts.ready; cardMark??=await loadImage('/logo.png').catch(()=>null);
   const g=placeBuilding3D(p); if(p.curated && g.userData.slots) await personalize(p,g.userData.slots);
   const S=cardDiorama(p); S.add(g);
   // the card is always night: borrow the night palette for the render, then restore the viewer's mode
@@ -3014,17 +3167,18 @@ async function openShareCard(p,f='square'){ shareFor=p; const m=$('shareModal');
 function closeShareCard(){ $('shareModal').hidden=true; shareFor=null; }
 $('shareModal').addEventListener('click',e=>{ if(e.target===$('shareModal') || e.target.closest('[data-close-share]')) closeShareCard(); });
 $('shareFmt').querySelectorAll('button').forEach(b=>b.onclick=()=>shareFor && openShareCard(shareFor,b.dataset.f));
-$('shareDownload').onclick=()=>{ const src=$('shareImg').getAttribute('src'); if(!src||!shareFor) return; const a=document.createElement('a'); a.href=src; a.download=`isomaker-${slugOf(shareFor)}-${$('shareStage').dataset.f}.png`; document.body.appendChild(a); a.click(); a.remove(); };
+const trackShare=channel=>track('Share',{ channel, what:slugOf(shareFor) });
+$('shareDownload').onclick=()=>{ const src=$('shareImg').getAttribute('src'); if(!src||!shareFor) return; trackShare('download'); const a=document.createElement('a'); a.href=src; a.download=`isomaker-${slugOf(shareFor)}-${$('shareStage').dataset.f}.png`; document.body.appendChild(a); a.click(); a.remove(); };
 $('shareCopy').onclick=()=>{ if(shareFor) shareLink({ place:slugOf(shareFor) }, `${shareFor.name} on Isomaker`, shareFor); };
 // the place's canonical address, carrying the sharer's referral code when they have one
 function placeShareUrl(p){ const u=new URL(SITE); u.pathname='/place/'+encodeURIComponent(slugOf(p));
   let mine=null; try{ mine=localStorage.getItem('isomaker.ref'); }catch(e){} if(mine) u.searchParams.set('ref',mine); return u.toString(); }
 const shareBlurb=p=>`${p.name} has a place in Isomaker, a living world of indie tools`;
-$('shareLinkedIn').onclick=()=>{ if(shareFor) window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(placeShareUrl(shareFor)),'_blank','noopener,width=640,height=680'); };
-$('shareX').onclick=()=>{ if(shareFor) window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(shareBlurb(shareFor))+'&url='+encodeURIComponent(placeShareUrl(shareFor)),'_blank','noopener,width=640,height=520'); };
+$('shareLinkedIn').onclick=()=>{ if(!shareFor) return; trackShare('linkedin'); window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(placeShareUrl(shareFor)),'_blank','noopener,width=640,height=680'); };
+$('shareX').onclick=()=>{ if(!shareFor) return; trackShare('x'); window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(shareBlurb(shareFor))+'&url='+encodeURIComponent(placeShareUrl(shareFor)),'_blank','noopener,width=640,height=520'); };
 // phones (and some desktops) get the system share sheet, with the card image attached where supported
 if(navigator.share) $('shareNative').hidden=false;
-$('shareNative').onclick=async()=>{ const p=shareFor; if(!p) return; const url=placeShareUrl(p), src=$('shareImg').getAttribute('src'); let files;
+$('shareNative').onclick=async()=>{ const p=shareFor; if(!p) return; trackShare('native'); const url=placeShareUrl(p), src=$('shareImg').getAttribute('src'); let files;
   try{ if(src){ const f=new File([await (await fetch(src)).blob()],`isomaker-${slugOf(p)}.png`,{ type:'image/png' }); if(navigator.canShare?.({ files:[f] })) files=[f]; }
     await navigator.share({ title:`${p.name} on Isomaker`, text:shareBlurb(p), url, ...(files? { files } : {}) }); }catch(e){} };
 
@@ -3073,7 +3227,7 @@ try{
   else if(film.on){ filmInit(); if(film.render){ $('filmStart').hidden=true; window.__film=(t,dt)=>{ filmStep(t,dt||1/30); return t; }; }
     else { addEventListener('keydown',e=>{ if(e.code==='Space'){ e.preventDefault(); filmStart(); } }); addEventListener('pointerdown',filmStart); } }
   else openDeepLink();
-  if(FILM_Q.has('debug')) window.__iso={ frame, places, interior, enterInterior, exitInterior, showInterior, openPlace, Data, cam, goal, setMode, world, renderPlaceCard, slugOf, DISTRICTS, select, arrivalPulse, camVecs, fitZoom };
+  if(FILM_Q.has('debug')) window.__iso={ frame, places, interior, enterInterior, exitInterior, showInterior, openPlace, Data, cam, goal, setMode, world, renderPlaceCard, slugOf, DISTRICTS, select, arrivalPulse, camVecs, fitZoom, spotlight, findComponents, preview, ofType, TYPES };
 }catch(err){ console.error(err); $('loadMsg').innerHTML=`<div class="err">Something went wrong while building the world.<br><small>${esc(err.message)}</small></div>`; }
 </script>
 </body>

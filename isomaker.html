@@ -112,9 +112,12 @@
   .result.comp>div:nth-child(2){min-width:0;flex:1} .result.comp small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .result.comp .d{flex:none} .result .pro{font-size:10px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:var(--r-s);padding:0 4px;margin-left:6px}
   .result.comp{cursor:pointer}
-  .types{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 8px} .types button,.more{font:inherit;font-size:12px;color:var(--text);background:var(--hover);border:1px solid var(--line);border-radius:var(--r);padding:5px 9px;cursor:pointer}
+  .types{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 8px} .types button,.more{font:inherit;font-size:12px;color:var(--text);background:var(--hover);border:1px solid var(--line);border-radius:var(--r);padding:5px 9px;cursor:pointer}
   .types button:hover,.more:hover,.types button:focus-visible{border-color:var(--line-strong)} .types small{color:var(--muted);margin-left:5px}
   .more{margin:6px 8px;padding:8px}
+  /* phones open search with just the types, so the panel starts small and grows once there are results */
+  @media (max-width:760px){ .search{transition:height .28s cubic-bezier(.22,1,.36,1)} .search.compact{height:min(var(--compact-h,299px),var(--search-h))} }
+  @media (max-width:760px) and (prefers-reduced-motion:reduce){ .search{transition:none} }
   .typechip{font:inherit;font-size:12px;color:var(--text);background:var(--hover);border:1px solid var(--line-strong);border-radius:var(--r);padding:3px 8px;cursor:pointer;white-space:nowrap}
   .cprev{position:fixed;z-index:7;left:calc(50% + var(--bar-w,400px)/2 + 8px);bottom:calc(78px + env(safe-area-inset-bottom,0px));width:min(560px,calc(50vw - var(--bar-w,400px)/2 - 24px));height:var(--search-h);padding:8px;border-radius:18px;display:flex;flex-direction:column;gap:8px}
   .cprev[hidden]{display:none} .cp-head{display:flex;align-items:center;gap:10px;padding:2px 2px 0} .cp-head .mono{width:28px;height:28px;font-size:12px}
@@ -2188,7 +2191,7 @@ let COMPONENTS=null;
 function loadComponents(){ if(COMPONENTS) return; COMPONENTS=[];
   fetch('/components.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(list=>{ const by=new Map(places.map(p=>[slugOf(p),p]));
     COMPONENTS=list.filter(c=>by.has(c.lib) && safeUrl(c.url)).map(c=>{ const p=by.get(c.lib); return { ...c, p, n:words(c.name), k:(c.name+' '+new URL(c.url).pathname).toLowerCase(), a:words(c.alt||''), t:words(c.desc), l:words(p.name) }; });
-    if(!search.hidden) renderResults(); }).catch(()=>{ COMPONENTS=null; }); }
+    if(!search.hidden) renderResults(); }).catch(()=>{ COMPONENTS=null; if(!search.hidden) renderResults(); }); }
 const words=t=>t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 // different names for the same thing; a search for one finds the others, ranked below real matches
 const SAME=['toggle switch','bell notification','toast notification snackbar banner','modal dialog popup','drawer sheet','loader spinner loading skeleton','dropdown menu select',
@@ -2262,19 +2265,23 @@ addEventListener('resize',syncBar);
 // phones: lift the panel above the on-screen keyboard (small differences are the browser's own bars)
 const vv=window.visualViewport, syncKb=()=>{ const k=vv.scale>1.01? 0 : innerHeight-vv.height-vv.offsetTop; document.documentElement.style.setProperty('--kb',(k>120? Math.round(k) : 0)+'px'); };
 if(vv){ vv.addEventListener('resize',syncKb); vv.addEventListener('scroll',syncKb); }
-function openSearch(){ syncBar(); search.hidden=false; loadComponents(); type=null; $('typeChip').hidden=true; sInput.placeholder='Search components, tools, makers…'; sInput.value=''; renderResults(); setTimeout(()=>sInput.focus(),0); $('findBtn').classList.add('on'); }
+function openSearch(){ syncBar(); search.hidden=false; search.classList.add('compact'); loadComponents(); type=null; $('typeChip').hidden=true; sInput.placeholder='Search components, tools, makers…'; sInput.value=''; renderResults(); setTimeout(()=>sInput.focus(),0); $('findBtn').classList.add('on'); }
 function closeSearch(){ search.hidden=true; $('findBtn').classList.remove('on'); preview.hide(); spotlight.clear(); }
+// small while only the types show; erasing a search keeps the full height until the field is left, so the field doesn't bounce mid-typing
+function compact(){ const t=results.querySelector('.types'); if(!t || innerWidth>760 || type || sInput.value.trim()) return; search.style.setProperty('--compact-h',Math.ceil(t.getBoundingClientRect().bottom-search.getBoundingClientRect().top+results.scrollTop+8)+'px'); search.classList.add('compact'); }
 let limit=40;
 function renderResults(more){ const q=sInput.value.trim().toLowerCase(), top=results.scrollTop; limit=more===true? limit+40 : 40;
   let cs=findComponents(q); if(type && COMPONENTS?.length){ const all=ofType(type); cs=q? cs.filter(c=>all.includes(c)) : spread(all.map(c=>({ c, score:-c.n.length }))); }
-  const ps=type? [] : places.filter(p=>!q || [p.name,p.tagline,p.by,p.url,DISTRICTS[p.district].short,...(p.tags||[])].join(' ').toLowerCase().includes(q)).slice(0,40), libs=new Set(cs.map(c=>c.p)), shown=cs.slice(0,limit);
+  const typesOnly=!q && !type && COMPONENTS && innerWidth<=760;   // phones: people come for components, so places wait for a search
+  const ps=type||typesOnly? [] : places.filter(p=>!q || [p.name,p.tagline,p.by,p.url,DISTRICTS[p.district].short,...(p.tags||[])].join(' ').toLowerCase().includes(q)).slice(0,40), libs=new Set(cs.map(c=>c.p)), shown=cs.slice(0,limit);
   const placesFirst=q && ps.some(p=>p.name.toLowerCase().startsWith(q));   // looking for a place by its name
   const cHtml=cs.length? `<h4>${cs.length} component${cs.length>1?'s':''} in ${libs.size===1? esc(cs[0].p.name) : libs.size+' libraries'}</h4>${shown.map(compRow).join('')}${cs.length>limit?`<button type="button" class="more">Show ${Math.min(40,cs.length-limit)} more</button>`:''}` : '';
   const pHtml=ps.length? (cs.length||!q?'<h4>Places</h4>':'')+ps.map(placeRow).join('') : '';
-  const tHtml=!q && !type && COMPONENTS?.length? `<h4>Browse ${COMPONENTS.length.toLocaleString()} components</h4><div class="types">${TYPES.map(([k])=>`<button type="button" data-type="${esc(k)}">${esc(k)}<small>${ofType(k).length}</small></button>`).join('')}</div>` : '';
+  const tHtml=!q && !type && COMPONENTS?.length? `<h4>Browse ${COMPONENTS.length.toLocaleString()} components</h4><div class="types">${TYPES.map(([k])=>`<button type="button" data-type="${esc(k)}">${esc(k)}<small>${ofType(k).length}</small></button>`).join('')}</div>` : typesOnly? '<h4>Loading components…</h4><div class="types" style="height:204px"></div>' : '';
   found=placesFirst? [...ps,...shown] : [...shown,...ps]; if(more!==true) sel=0;
-  results.innerHTML=found.length? tHtml+(placesFirst? pHtml+cHtml : cHtml+pHtml) : `<div class="empty">Nothing here yet. <br>Maybe it's yours to add?</div>`;
+  results.innerHTML=found.length||typesOnly? tHtml+(placesFirst? pHtml+cHtml : cHtml+pHtml) : `<div class="empty">Nothing here yet. <br>Maybe it's yours to add?</div>`;
   results.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>setType(b.dataset.type)); const mb=results.querySelector('.more'); if(mb) mb.onclick=()=>renderResults(true);
+  if(!typesOnly) search.classList.remove('compact'); else if(document.activeElement!==sInput || search.classList.contains('compact')) compact();
   spotlight.show([...libs]); if(more!==true) highlight(); results.scrollTop=more===true? top : 0;
   if(more!==true){ if(wideSearch()) preview.soon((q||type)? found[0] : null,700); else preview.hide(); }
   results.querySelectorAll('.result').forEach((el,i)=>{ const x=found[i];
@@ -2288,7 +2295,8 @@ const trackPick=x=>track('Search pick',{ query:searchTerm(), place:x.lib||slugOf
 let missTimer=0, lastMiss='';
 sInput.addEventListener('input',()=>{ renderResults(); clearTimeout(missTimer);
   missTimer=setTimeout(()=>{ const q=searchTerm(); if(q.length>1 && !found.length && q!==lastMiss){ lastMiss=q; track('Search miss',{ query:q }); } },1200); });
-sInput.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'){ sel=Math.min(found.length-1,sel+1); highlight(); if(wideSearch()) preview.soon(found[sel],300); e.preventDefault(); }
+sInput.addEventListener('blur',()=>setTimeout(()=>{ if(!search.hidden && document.activeElement!==sInput) compact(); },150));
+sInput.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'){ sel=Math.max(0,Math.min(found.length-1,sel+1)); highlight(); if(wideSearch()) preview.soon(found[sel],300); e.preventDefault(); }
   else if(e.key==='ArrowUp'){ sel=Math.max(0,sel-1); highlight(); if(wideSearch()) preview.soon(found[sel],300); e.preventDefault(); }
   else if(e.key==='Enter' && found[sel]){ results.querySelectorAll('.result')[sel].click(); }
   else if(e.key==='Backspace' && type && !sInput.value){ setType(null); }

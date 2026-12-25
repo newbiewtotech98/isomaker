@@ -576,17 +576,8 @@
     .search .kbd{display:none} .search input{text-overflow:ellipsis}
   }
 </style>
+<script src="/visits.js"></script>
 <script>
-  // Vercel Web Analytics (cookieless). Only on the live domain, so local testing isn't counted.
-  if(/(^|\.)isomaker\.club$/.test(location.hostname)){
-    window.va = window.va || function(){ (window.vaq = window.vaq || []).push(arguments); };
-    var vs = document.createElement('script'); vs.defer = true; vs.src = '/_vercel/insights/script.js'; document.head.appendChild(vs);
-  }
-  // Every custom event goes through here. Never pass names, emails or other personal details.
-  // (Vercel only records custom events on Pro.) Add ?debug locally to see them in the console.
-  function track(name,data){ try{ if(window.va) window.va('event',{ name:name, data:data||{} });
-    else if(/[?&]debug\b/.test(location.search) || window.trackDebug) console.log('[track]',name,JSON.stringify(data||{})); }catch(e){} }
-  if(/[?&]debug\b/.test(location.search)) window.trackDebug = true;   // the address bar drops the query later
   // links that leave Isomaker, from the world's panels and the written directory alike
   ['click','auxclick'].forEach(function(t){ document.addEventListener(t,function(e){
     if(t==='auxclick' && e.button!==1) return;
@@ -2835,7 +2826,7 @@ function shareComponent(c,btn){ track('Share',{ channel:'component', what:`${c.l
   if(navigator.share && matchMedia('(pointer: coarse)').matches){ navigator.share({ title:`${c.name} by ${c.p.name}`, text:`${c.name} by ${c.p.name}. Found it on Isomaker, where you can search components across libraries.`, url }).catch(()=>{}); return; }
   const said=btn.querySelector('span'); navigator.clipboard.writeText(url).then(()=>{ said.textContent='Link copied'; setTimeout(()=>said.textContent='Share',1800); }).catch(()=>toast(c.p,'Copy this link',url)); }
 // opening one: search shows its matches with this one's preview in front, so Back has somewhere to go
-function openShared(lib,name){ setUrl(null); openSearch(false); componentsReady.then(()=>{ if(search.hidden) return; const c=(COMPONENTS||[]).find(c=>c.lib===lib && compSlug(c)===name);
+function openShared(lib,name){ track('Shared link opened',{ what:`${lib}/${name}` }); setUrl(null); openSearch(false); componentsReady.then(()=>{ if(search.hidden) return; const c=(COMPONENTS||[]).find(c=>c.lib===lib && compSlug(c)===name);
   sInput.value=c? c.name : name.replace(/-/g,' '); renderResults(); if(!c) return; const i=found.indexOf(c); if(i>=0){ sel=i; highlight(); } preview.show(c); }); }
 function openDeepLink(){ const q=new URLSearchParams(location.search);
   const pm=location.pathname.match(/^\/place\/([a-z0-9-]+)\/?$/i);

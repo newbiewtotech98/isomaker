@@ -2,6 +2,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": ".",
   "cleanUrls": true,
+  "functions": {
+    "api/component.mjs": {
+      "includeFiles": "{isomaker.html,components.json,places/manifest.json}"
+    }
+  },
   "redirects": [
     {
       "source": "/",
@@ -56,6 +61,10 @@
     {
       "source": "/place/:slug",
       "destination": "/isomaker"
+    },
+    {
+      "source": "/c/:lib/:name",
+      "destination": "/api/component?lib=:lib&name=:name"
     }
   ]
 }

@@ -1,6 +1,7 @@
 // Local dev server that mirrors the Vercel routing in vercel.json:
 //   /            → home.html when built (npm run build) and up to date, else isomaker.html
 //   /place/:slug → place/<slug>.html when built (npm run build) and up to date, else isomaker.html
+//   /c/:lib/:name → api/component.mjs (shared components)
 //   /story       → story.html      (cleanUrls)
 // Usage: node scripts/dev.mjs [port]   (default 8765)
 import { createServer } from 'node:http';
@@ -8,6 +9,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { existsSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { page } from '../api/component.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const port = Number(process.argv[2] || 8765);
@@ -26,6 +28,8 @@ function route(pathname){
 
 createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
+  const shared = pathname.match(/^\/c\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/i);
+  if(shared){ const { found, html } = page(shared[1].toLowerCase(), shared[2].toLowerCase()); res.writeHead(found ? 200 : 404, { 'content-type':types['.html'], 'cache-control':'no-store' }).end(html); return; }
   const file = normalize(join(root, decodeURIComponent(route(pathname))));
   if(!file.startsWith(root)){ res.writeHead(403).end(); return; }
   try{

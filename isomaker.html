@@ -123,7 +123,7 @@
   .cprev[hidden]{display:none} .cp-head{display:flex;align-items:center;gap:10px;padding:2px 2px 0} .cp-head .mono{width:28px;height:28px;font-size:12px}
   .cp-head .cp-name{min-width:0;flex:1} .cp-head b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .cp-head small{color:var(--muted);font-size:11.5px}
   .search input{min-width:0} .typechip:not([hidden])~.kbd{display:none}
-  .cp-head .btn{text-decoration:none;height:32px;font-size:12.5px;flex:none}
+  .cprev:focus{outline:none} .cp-foot{display:flex;gap:8px;flex:none} .cp-foot .btn{flex:1;height:40px;justify-content:center;text-decoration:none;border-radius:var(--r)}
   .cp-stage{position:relative;flex:1;min-height:0;border-radius:12px;overflow:hidden;background:#0c0e1c;border:1px solid var(--line)}
   .cp-stage iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;background:#fff;opacity:0;transition:opacity .25s} .cp-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .25s}
   .cp-stage.ready iframe,.cp-stage.ready img{opacity:1} .cp-wait{position:absolute;inset:0;display:grid;place-items:center;color:#b6bbd6;font-size:12px} .cp-stage.ready .cp-wait{display:none}
@@ -133,7 +133,7 @@
   .search>.cprev.panel{position:absolute;inset:0;width:auto;height:auto;padding:0;gap:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;animation:cpIn .28s cubic-bezier(.22,1,.36,1)}
   .search>.cprev.out{animation:cpOut .2s ease-in forwards;pointer-events:none}
   .search>.cprev .cp-head{height:52px;flex:none;padding:0 10px 0 6px;border-bottom:1px solid var(--line)} .search>.cprev .cp-head .icon-btn{width:40px;height:40px;flex:none;margin-right:-6px}
-  .search>.cprev .cp-stage{margin:8px}
+  .search>.cprev .cp-stage{margin:8px} .search>.cprev .cp-foot{padding:0 8px 8px} .search>.cprev .cp-foot .btn{height:44px}
   @keyframes cpIn{from{transform:translateX(100%)}} @keyframes cpOut{to{transform:translateX(100%)}}
   @media (prefers-reduced-motion:reduce){ .search>.field,.search>.results{transition:none} .search>.cprev.panel,.search>.cprev.out{animation-duration:1ms} }
   body.in-interior .cprev{display:none}
@@ -627,7 +627,7 @@
   <button class="btn primary" id="addBtn"><span data-i="plus"></span><span class="t">Submit your tool</span></button>
 </div>
 
-<div class="cprev panel" id="cprev" hidden></div>
+<div class="cprev panel" id="cprev" tabindex="-1" hidden></div>
 <div class="search panel" id="search" hidden>
   <div class="field"><span data-i="search"></span><button type="button" class="typechip" id="typeChip" hidden></button><input id="searchInput" placeholder="Search components, tools, makers…" autocomplete="off" /><span class="kbd">esc</span></div>
   <div class="results" id="results"></div>
@@ -2187,9 +2187,9 @@ addEventListener('pointerdown',e=>{ if(document.body.classList.contains('info-op
 /* search */
 const search=$('search'), sInput=$('searchInput'), results=$('results'); let sel=0, found=[];
 // Components inside the libraries (components.json, rebuilt with npm run components), loaded when search first opens
-let COMPONENTS=null;
+let COMPONENTS=null, componentsReady=Promise.resolve();
 function loadComponents(){ if(COMPONENTS) return; COMPONENTS=[];
-  fetch('/components.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(list=>{ const by=new Map(places.map(p=>[slugOf(p),p]));
+  componentsReady=fetch('/components.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(list=>{ const by=new Map(places.map(p=>[slugOf(p),p]));
     COMPONENTS=list.filter(c=>by.has(c.lib) && safeUrl(c.url)).map(c=>{ const p=by.get(c.lib); return { ...c, p, n:words(c.name), k:(c.name+' '+new URL(c.url).pathname).toLowerCase(), a:words(c.alt||''), t:words(c.desc), l:words(p.name) }; });
     if(!search.hidden) renderResults(); }).catch(()=>{ COMPONENTS=null; if(!search.hidden) renderResults(); }); }
 const words=t=>t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
@@ -2243,8 +2243,9 @@ const preview=(()=>{ const box=$('cprev'), list=[search.querySelector('.field'),
   function show(c){ clearTimeout(timer); if(now===c || search.hidden) return; now=c; wipe(); page=!wideSearch(); (page? search : document.body).append(box);
     if(page){ search.classList.add('sub'); list.forEach(e=>e.inert=true); if(!pushed){ appUrl=location.href; history.pushState({ preview:true },''); pushed=true; } }
     const src=(PREVIEW[c.lib]||(c=>({ frame:c.url })))(c);
-    box.hidden=false; box.innerHTML=`<div class="cp-head">${page?`<button type="button" class="icon-btn" aria-label="Back to results">${icon('chevLeft')}</button>`:''}${mono(c.p)}<div class="cp-name"><b>${esc(c.name)}</b><small>${src.img?'Image':'Live'} from ${esc(host(c.url))}</small></div><a class="btn primary" href="${esc(c.url)}" target="_blank" rel="noopener" data-place="${esc(c.lib)}" data-component="${esc(c.name)}">Open ${icon('ext')}</a>${page?'':`<button type="button" class="icon-btn" aria-label="Close preview">${icon('x')}</button>`}</div><div class="cp-stage"><span class="cp-wait">Loading preview…</span></div>`;
-    const btn=box.querySelector('button'); btn.onclick=()=>page? hide() : closeSearch(); if(page) btn.focus({ preventScroll:true });
+    box.hidden=false; box.innerHTML=`<div class="cp-head">${page?`<button type="button" class="icon-btn" aria-label="Back to results">${icon('chevLeft')}</button>`:''}${mono(c.p)}<div class="cp-name"><b>${esc(c.name)}</b><small>${src.img?'Image':'Live'} from ${esc(host(c.url))}</small></div>${page?'':`<button type="button" class="icon-btn" aria-label="Close preview">${icon('x')}</button>`}</div><div class="cp-stage"><span class="cp-wait">Loading preview…</span></div><div class="cp-foot"><button type="button" class="btn ghost" data-share>${icon('share')}<span>Share</span></button><a class="btn primary" href="${esc(c.url)}" target="_blank" rel="noopener" data-place="${esc(c.lib)}" data-component="${esc(c.name)}">Open ${icon('ext')}</a></div>`;
+    const btn=box.querySelector('button'); btn.onclick=()=>page? hide() : closeSearch(); box.querySelector('[data-share]').onclick=e=>shareComponent(c,e.currentTarget);
+    if(page) box.focus({ preventScroll:true });   // keyboard and screen readers follow to the new page, without a ring on the arrow
     const stage=box.querySelector('.cp-stage'), ready=()=>{ if(now===c) stage.classList.add('ready'); };
     if(src.img){ const im=new Image(); im.alt=`${c.name} from ${c.p.name}`; im.onload=ready; im.onerror=()=>{ if(now===c) stage.querySelector('.cp-wait').textContent='No preview for this one. Open it to see it live.'; }; im.src=src.img; stage.append(im); return; }
     // a fresh frame each time, so previews never add to the browser's back button
@@ -2265,7 +2266,7 @@ addEventListener('resize',syncBar);
 // phones: lift the panel above the on-screen keyboard (small differences are the browser's own bars)
 const vv=window.visualViewport, syncKb=()=>{ const k=vv.scale>1.01? 0 : innerHeight-vv.height-vv.offsetTop; document.documentElement.style.setProperty('--kb',(k>120? Math.round(k) : 0)+'px'); };
 if(vv){ vv.addEventListener('resize',syncKb); vv.addEventListener('scroll',syncKb); }
-function openSearch(){ syncBar(); search.hidden=false; search.classList.add('compact'); loadComponents(); type=null; $('typeChip').hidden=true; sInput.placeholder='Search components, tools, makers…'; sInput.value=''; renderResults(); setTimeout(()=>sInput.focus(),0); $('findBtn').classList.add('on'); }
+function openSearch(focus=true){ syncBar(); search.hidden=false; search.classList.add('compact'); loadComponents(); type=null; $('typeChip').hidden=true; sInput.placeholder='Search components, tools, makers…'; sInput.value=''; renderResults(); if(focus) setTimeout(()=>sInput.focus(),0); $('findBtn').classList.add('on'); }
 function closeSearch(){ search.hidden=true; $('findBtn').classList.remove('on'); preview.hide(); spotlight.clear(); }
 // small while only the types show; erasing a search keeps the full height until the field is left, so the field doesn't bounce mid-typing
 function compact(){ const t=results.querySelector('.types'); if(!t || innerWidth>760 || type || sInput.value.trim()) return; search.style.setProperty('--compact-h',Math.ceil(t.getBoundingClientRect().bottom-search.getBoundingClientRect().top+results.scrollTop+8)+'px'); search.classList.add('compact'); }
@@ -2827,12 +2828,23 @@ function shareLink(params,text,p){
   if(navigator.share && matchMedia('(pointer: coarse)').matches){ navigator.share({ title:'Isomaker', text, url }).catch(()=>{}); return; }
   navigator.clipboard.writeText(url).then(()=>toast(p||null,'Link copied',url.replace('https://',''))).catch(()=>toast(p||null,'Copy this link',url));
 }
+// a shared component: phones get the share sheet with a line of text, desktops copy the link
+const compSlug=c=>c.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function shareComponent(c,btn){ track('Share',{ channel:'component', what:`${c.lib}/${compSlug(c)}` });
+  const u=new URL(`/c/${c.lib}/${compSlug(c)}`,SITE); let mine=null; try{ mine=localStorage.getItem('isomaker.ref'); }catch(e){} if(mine) u.searchParams.set('ref',mine); const url=u.toString();
+  if(navigator.share && matchMedia('(pointer: coarse)').matches){ navigator.share({ title:`${c.name} by ${c.p.name}`, text:`${c.name} by ${c.p.name}. Found it on Isomaker, where you can search components across libraries.`, url }).catch(()=>{}); return; }
+  const said=btn.querySelector('span'); navigator.clipboard.writeText(url).then(()=>{ said.textContent='Link copied'; setTimeout(()=>said.textContent='Share',1800); }).catch(()=>toast(c.p,'Copy this link',url)); }
+// opening one: search shows its matches with this one's preview in front, so Back has somewhere to go
+function openShared(lib,name){ setUrl(null); openSearch(false); componentsReady.then(()=>{ if(search.hidden) return; const c=(COMPONENTS||[]).find(c=>c.lib===lib && compSlug(c)===name);
+  sInput.value=c? c.name : name.replace(/-/g,' '); renderResults(); if(!c) return; const i=found.indexOf(c); if(i>=0){ sel=i; highlight(); } preview.show(c); }); }
 function openDeepLink(){ const q=new URLSearchParams(location.search);
   const pm=location.pathname.match(/^\/place\/([a-z0-9-]+)\/?$/i);
+  const cm=location.pathname.match(/^\/c\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/i);
   const place=((pm&&pm[1])||q.get('place')||'').toLowerCase(), inside=q.get('inside'), dist=q.get('district');
   // the referral code has been captured already; keep it out of the address bar from here on
   if(q.has('ref')){ q.delete('ref'); setUrl(Object.fromEntries(q)); }
   const go=f=>setTimeout(f,1400);   // after the intro camera sweep
+  if(cm) return go(()=>openShared(cm[1].toLowerCase(),cm[2].toLowerCase()));
   if(inside && DISTRICTS[inside]) return go(()=>enterInterior(inside));
   if(place){ const p=places.find(x=>slugOf(x)===place); if(p) return p.top? go(()=>enterInterior(p.district,p)) : arriveAt(p); setUrl(null); }
   const dm=location.pathname.match(/^\/(creative|maker|experiment|ai|personal)\/?$/); if(dm && !dist){ const k=dm[1]; return go(()=>{ const D=DISTRICTS[k]; openDistrict(k); flyTo(V3(D.pos[0],0,D.pos[1]),1.9); panelOffset(); }); }

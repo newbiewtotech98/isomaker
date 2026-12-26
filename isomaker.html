@@ -108,10 +108,9 @@
   .result{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);cursor:pointer}
   .result:hover,.result.sel{background:var(--hover)}
   .result .mono{width:28px;height:28px;font-size:12px}
-  a.result{color:inherit;text-decoration:none}
   .result.comp>div:nth-child(2){min-width:0;flex:1} .result.comp small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .result.comp .d{flex:none} .result .pro{font-size:10px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:var(--r-s);padding:0 4px;margin-left:6px}
-  .result.comp{cursor:pointer}
+  @media(min-width:1100px){.result.comp{cursor:default}}
   .types{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 8px} .types button,.more{font:inherit;font-size:12px;color:var(--text);background:var(--hover);border:1px solid var(--line);border-radius:var(--r);padding:5px 9px;cursor:pointer}
   .types button:hover,.more:hover,.types button:focus-visible{border-color:var(--line-strong)} .types small{color:var(--muted);margin-left:5px}
   .more{margin:6px 8px;padding:8px}
@@ -595,7 +594,7 @@
 } }
 </script>
 </head>
-<body data-mode="night">
+<body data-mode="dusk">
 <div id="scene"></div>
 <div id="labels"></div>
 <div class="vignette"></div>
@@ -636,8 +635,8 @@
 
 <div class="br panel" id="viewCtl">
   <div class="seg">
-    <button class="icon-btn night active" data-mode="night" title="Night"><span data-i="moon"></span></button>
-    <button class="icon-btn dusk" data-mode="dusk" title="Dusk"><span data-i="sunrise"></span></button>
+    <button class="icon-btn night" data-mode="night" title="Night"><span data-i="moon"></span></button>
+    <button class="icon-btn dusk active" data-mode="dusk" title="Dusk"><span data-i="sunrise"></span></button>
     <button class="icon-btn day" data-mode="day" title="Day"><span data-i="sun"></span></button>
   </div>
   <div class="sep"></div>
@@ -2212,9 +2211,9 @@ const TYPES=[['Buttons',/\bbuttons?\b/],['Toggles',/\b(toggles?|toggler|switch)\
 let type=null; const ofType=k=>{ const re=TYPES.find(t=>t[0]===k)[1]; return COMPONENTS.filter(c=>re.test(c.k)); };
 function setType(k){ type=k; $('typeChip').hidden=!k; $('typeChip').innerHTML=k? `${esc(k)} ×` : ''; $('typeChip').setAttribute('aria-label',k?`Stop browsing ${k}`:''); sInput.placeholder=k? 'Narrow it down…' : 'Search components, tools, makers…'; sInput.value=''; if(k) track('Browse type',{ type:k }); renderResults(); if(wideSearch()) sInput.focus(); }
 $('typeChip').onclick=()=>setType(null);
-// wide screens preview beside the list and a click opens the component; smaller ones preview first, with Open inside
+// wide screens preview beside the list on hover, smaller ones on a tap; opening the component is always the preview's Open button
 const wideSearch=()=>innerWidth>=1100;
-function compRow(c){ const w=wideSearch(), tag=w?'a':'div'; return `<${tag} class="result comp" ${w?`href="${esc(c.url)}" target="_blank" rel="noopener" data-place="${esc(c.lib)}" data-component="${esc(c.name)}"`:'role="button"'}>${mono(c.p)}<div><b>${esc(c.name)}${c.pro?'<span class="pro">Pro</span>':''}</b><small>${esc(c.desc)}</small></div><span class="d">${esc(c.p.name)}</span></${tag}>`; }
+function compRow(c){ return `<div class="result comp"${wideSearch()?'':' role="button"'}>${mono(c.p)}<div><b>${esc(c.name)}${c.pro?'<span class="pro">Pro</span>':''}</b><small>${esc(c.desc)}</small></div><span class="d">${esc(c.p.name)}</span></div>`; }
 
 let appUrl='';   // the address the app last set
 /* Component preview: the library's own page, live, inside a frame. Nothing of theirs is copied or cropped, so credit,
@@ -2231,11 +2230,12 @@ const preview=(()=>{ const box=$('cprev'), list=[search.querySelector('.field'),
   // the phone's own back gesture goes from the preview to the list, not off the site
   addEventListener('popstate',()=>{ if(pushed && !history.state?.preview){ pushed=false; hide(); } if(appUrl && !history.state?.preview) history.replaceState(null,'',appUrl); });
   addEventListener('resize',()=>{ if(now && page===wideSearch()) hide(); });
-  function show(c){ clearTimeout(timer); if(now===c || search.hidden) return; now=c; wipe(); page=!wideSearch(); (page? search : document.body).append(box);
+  function show(c,shared){ clearTimeout(timer); if(now===c || search.hidden) return; now=c; wipe(); page=!wideSearch(); (page? search : document.body).append(box);
     if(page){ search.classList.add('sub'); list.forEach(e=>e.inert=true); if(!pushed){ appUrl=location.href; history.pushState({ preview:true },''); pushed=true; } }
     const src=(PREVIEW[c.lib]||(c=>({ frame:c.url })))(c);
     box.hidden=false; box.innerHTML=`<div class="cp-head">${page?`<button type="button" class="icon-btn" aria-label="Back to results">${icon('chevLeft')}</button>`:''}${mono(c.p)}<div class="cp-name"><b>${esc(c.name)}</b><small>${src.img?'Image':'Live'} from ${esc(host(c.url))}</small></div>${page?'':`<button type="button" class="icon-btn" aria-label="Close preview">${icon('x')}</button>`}</div><div class="cp-stage"><span class="cp-wait">Loading preview…</span></div><div class="cp-foot"><button type="button" class="btn ghost" data-share>${icon('share')}<span>Share</span></button><a class="btn primary" href="${esc(c.url)}" target="_blank" rel="noopener" data-place="${esc(c.lib)}" data-component="${esc(c.name)}">Open ${icon('ext')}</a></div>`;
     const btn=box.querySelector('button'); btn.onclick=()=>page? hide() : closeSearch(); box.querySelector('[data-share]').onclick=e=>shareComponent(c,e.currentTarget);
+    if(!page && !shared) box.querySelector('.cp-foot a').addEventListener('click',()=>trackPick(c));   // smaller screens count the tap on the row
     if(page) box.focus({ preventScroll:true });   // keyboard and screen readers follow to the new page, without a ring on the arrow
     const stage=box.querySelector('.cp-stage'), ready=()=>{ if(now===c) stage.classList.add('ready'); };
     if(src.img){ const im=new Image(); im.alt=`${c.name} from ${c.p.name}`; im.onload=ready; im.onerror=()=>{ if(now===c) stage.querySelector('.cp-wait').textContent='No preview for this one. Open it to see it live.'; }; im.src=src.img; stage.append(im); return; }
@@ -2249,7 +2249,11 @@ const preview=(()=>{ const box=$('cprev'), list=[search.querySelector('.field'),
     f.src=src.frame; stage.append(f); }
   // only once the pointer, arrow keys or typing settle, so passing over a list doesn't load every page in it
   function soon(c,ms){ clearTimeout(timer); if(!c || !c.lib) return hide(); if(c!==now) timer=setTimeout(()=>show(c),ms); }
-  return { show, soon, hide, get now(){ return now; } }; })();
+  // is the pointer on its way from the list to the preview? Then the rows it crosses are not choices
+  let trail=[]; const note=e=>{ const t=performance.now(); trail=trail.filter(p=>t-p.t<150); trail.push({ x:e.clientX, y:e.clientY, t }); }; results.addEventListener('pointermove',note);
+  function aimedAt(){ const a=trail[0], b=trail.at(-1); if(!now || page || !b || performance.now()-b.t>120 || b.x-a.x<3) return false;
+    const r=box.getBoundingClientRect(), y=b.y+(b.y-a.y)/(b.x-a.x)*(r.left-b.x); return y>r.top-40 && y<r.bottom+40; }
+  return { show, soon, hide, note, aimedAt, stay:()=>clearTimeout(timer), get now(){ return now; } }; })();
 
 // the search panel is exactly as wide as the bar it opens from
 const syncBar=()=>document.documentElement.style.setProperty('--bar-w',$('findBtn').parentElement.offsetWidth+'px');
@@ -2261,7 +2265,7 @@ function openSearch(focus=true){ syncBar(); search.hidden=false; search.classLis
 function closeSearch(){ search.hidden=true; $('findBtn').classList.remove('on'); preview.hide(); spotlight.clear(); }
 // small while only the types show; erasing a search keeps the full height until the field is left, so the field doesn't bounce mid-typing
 function compact(){ const t=results.querySelector('.types'); if(!t || innerWidth>760 || type || sInput.value.trim()) return; search.style.setProperty('--compact-h',Math.ceil(t.getBoundingClientRect().bottom-search.getBoundingClientRect().top+results.scrollTop+8)+'px'); search.classList.add('compact'); }
-let limit=40;
+let limit=40, aimT=0;
 function renderResults(more){ const q=sInput.value.trim().toLowerCase(), top=results.scrollTop; limit=more===true? limit+40 : 40;
   let cs=findComponents(q); if(type && COMPONENTS?.length){ const all=ofType(type); cs=q? cs.filter(c=>all.includes(c)) : spread(all.map(c=>({ c, score:-c.n.length }))); }
   const typesOnly=!q && !type && COMPONENTS && innerWidth<=760;   // phones: people come for components, so places wait for a search
@@ -2278,8 +2282,13 @@ function renderResults(more){ const q=sInput.value.trim().toLowerCase(), top=res
   if(more!==true){ if(wideSearch()) preview.soon((q||type)? found[0] : null,700); else preview.hide(); }
   results.querySelectorAll('.result').forEach((el,i)=>{ const x=found[i];
     if(!x.lib){ el.onclick=()=>{ trackPick(x); closeSearch(); openPlace(x); }; return; }
-    el.addEventListener('click',()=>{ trackPick(x); if(!wideSearch()){ sInput.blur(); preview.show(x); } });
-    if(wideSearch()) el.addEventListener('pointerenter',()=>{ sel=i; results.querySelectorAll('.result.sel').forEach(e=>e.classList.remove('sel')); el.classList.add('sel'); preview.soon(x,300); }); }); }
+    el.addEventListener('click',()=>{ if(!wideSearch()){ trackPick(x); sInput.blur(); } preview.show(x); });
+    if(wideSearch()) el.addEventListener('pointerenter',e=>{ preview.note(e); pick(); });
+    function pick(){ clearTimeout(aimT); if(!el.matches(':hover')) return; if(keepPreview()){ aimT=setTimeout(pick,80); return; } mark(i); preview.soon(x,300); } }); }
+const mark=i=>{ sel=i; results.querySelectorAll('.result').forEach((e,j)=>e.classList.toggle('sel',j===i)); };
+// heading for the preview: drop whatever row was brushed on the way and stay with the one being shown
+function keepPreview(){ const i=found.indexOf(preview.now); if(i<0 || !preview.aimedAt()) return false; preview.stay(); mark(i); return true; }
+results.addEventListener('pointerleave',e=>{ clearTimeout(aimT); if(wideSearch()){ preview.note(e); keepPreview(); } });
 function highlight(){ results.querySelectorAll('.result').forEach((el,i)=>{ el.classList.toggle('sel',i===sel); if(i===sel) el.scrollIntoView({block:'nearest'}); }); }
 // what people look for: the search that led to a place, and searches that found nothing once typing pauses
 const searchTerm=()=>{ const q=sInput.value.trim().toLowerCase().slice(0,40); return q.includes('@')? '' : q; };
@@ -2827,7 +2836,7 @@ function shareComponent(c,btn){ track('Share',{ channel:'component', what:`${c.l
   const said=btn.querySelector('span'); navigator.clipboard.writeText(url).then(()=>{ said.textContent='Link copied'; setTimeout(()=>said.textContent='Share',1800); }).catch(()=>toast(c.p,'Copy this link',url)); }
 // opening one: search shows its matches with this one's preview in front, so Back has somewhere to go
 function openShared(lib,name){ track('Shared link opened',{ what:`${lib}/${name}` }); setUrl(null); openSearch(false); componentsReady.then(()=>{ if(search.hidden) return; const c=(COMPONENTS||[]).find(c=>c.lib===lib && compSlug(c)===name);
-  sInput.value=c? c.name : name.replace(/-/g,' '); renderResults(); if(!c) return; const i=found.indexOf(c); if(i>=0){ sel=i; highlight(); } preview.show(c); }); }
+  sInput.value=c? c.name : name.replace(/-/g,' '); renderResults(); if(!c) return; const i=found.indexOf(c); if(i>=0){ sel=i; highlight(); } preview.show(c,true); }); }
 function openDeepLink(){ const q=new URLSearchParams(location.search);
   const pm=location.pathname.match(/^\/place\/([a-z0-9-]+)\/?$/i);
   const cm=location.pathname.match(/^\/c\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/i);
@@ -3256,7 +3265,7 @@ addEventListener('resize',()=>{ const pr=Math.min(devicePixelRatio, T10.scene? 3
    BOOT
    ===================================================================== */
 try{
-  build(); updateCount(); updateMetrics(); setMode('night',true); stepMode(performance.now());
+  build(); updateCount(); updateMetrics(); setMode('dusk',true); stepMode(performance.now());
   goal.zoom=fitZoom(); cam.zoom=goal.zoom*.62; cam.az=Math.PI/4-.7; cam.target.copy(HOME);
   updateCamera(); animate();
   setTimeout(()=>$('loader').classList.add('done'),120);
